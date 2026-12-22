@@ -63,4 +63,5 @@ jobs:
           tag_name: v${{ needs.build.outputs.version }}
           name: v${{ needs.build.outputs.version }}
           files: video-controller-v*.zip
+          fail_on_unmatched_files: true
           generate_release_notes: true
