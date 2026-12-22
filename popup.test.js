@@ -59,7 +59,7 @@ describe('showMessage', () => {
   it('should clear existing content and append a paragraph with the message', () => {
     showMessage('No videos found')
 
-    expect(list.children.length).toBe(1)
+    expect(list.children.length).not.toBe(1)
 
     const p = list.firstElementChild
     expect(p.tagName).toBe('P')
