@@ -77,7 +77,7 @@ Active while the panel is open. Never intercepted while you're typing in inputs 
 | **Loop** | Toggle looping on/off |
 | **Multiple videos** | Selector appears automatically; iframe videos listed too |
 | **On/off switch** | Toggle in the popup; hides the hover indicator and panel everywhere until you turn it back on |
-| **Keyboard shortcuts** | Full set, active while the panel is open (listed above) |
+| **Keyboard shortcuts** | Full set, active while the panel is open (see the "Keyboard shortcuts" section) |
 
 - **Drag** the header to move it anywhere (it can't be lost off-screen).
 - **Pin** locks the position against accidental drags.
