@@ -115,11 +115,10 @@
       return
     }
 
-    // ensure no-videos message is removed if we are about to render videos
     const noVideos = list.querySelector('#no-videos')
-    if (noVideos) {
-      list.removeChild(noVideos)
-    }
+    if (noVideos) list.removeChild(noVideos)
+    const skeleton = list.querySelector('.vc-skeleton')
+    if (skeleton) list.removeChild(skeleton)
 
     diffVideoCards(videos)
   }

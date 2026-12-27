@@ -409,6 +409,33 @@ describe('renderVideos', () => {
     expect(list.children[0].querySelector('.vc-name').textContent).toBe('Video 1')
   })
 
+  it('should remove the initial popup.html skeleton when videos are found', () => {
+    const fs = require('fs')
+    const path = require('path')
+    const html = fs.readFileSync(path.join(__dirname, 'popup.html'), 'utf8')
+    const match = html.match(/<div id="video-list">([\s\S]*?)<\/div>\s*<footer>/)
+    expect(match).not.toBeNull()
+    list.innerHTML = match[1].trim()
+    expect(list.querySelector('.vc-skeleton')).not.toBeNull()
+
+    const vid1 = { frameToken: 'f1', id: 'v1', title: 'Video 1', duration: 10, paused: true }
+    _setFound('f1:v1', vid1)
+    renderVideos()
+
+    expect(list.querySelector('.vc-skeleton')).toBeNull()
+    expect(list.querySelector('[role="status"][aria-label="Scanning for videos"]')).toBeNull()
+    expect(list.children.length).toBe(1)
+    expect(list.children[0].dataset.id).toBe('f1:v1')
+  })
+
+  it('should clear the skeleton when showMessage replaces the list', () => {
+    list.innerHTML =
+      '<div class="video-card vc-skeleton" role="status" aria-label="Scanning for videos"></div>'
+    showMessage('No videos found on this page.')
+    expect(list.querySelector('.vc-skeleton')).toBeNull()
+    expect(list.querySelector('#no-videos')).not.toBeNull()
+  })
+
   it('should update existing video cards instead of recreating them', () => {
     const vid1 = { frameToken: 'f1', id: 'v1', title: 'Video 1', duration: 10, paused: true }
     _setFound('f1:v1', vid1)
