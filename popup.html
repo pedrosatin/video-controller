@@ -9,15 +9,15 @@
 
     body {
       width: 280px;
-      background: #1a1a2e;
-      color: #ddd8ff;
+      background: #101317;
+      color: #eef4f7;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       font-size: 13px;
     }
 
     header {
       padding: 10px 14px 8px;
-      background: #12122a;
+      background: #090c10;
       border-bottom: 1px solid rgba(255,255,255,0.07);
       display: flex;
       align-items: center;
@@ -27,7 +27,7 @@
     header h1 {
       font-size: 14px;
       font-weight: 600;
-      color: #c0b8ff;
+      color: #e6edf3;
     }
 
     #video-list {
@@ -44,7 +44,7 @@
       align-items: center;
       gap: 8px;
       padding: 7px 9px;
-      background: #252545;
+      background: #1c222a;
       border: 1px solid rgba(255,255,255,0.08);
       border-radius: 8px;
       cursor: pointer;
@@ -52,7 +52,7 @@
     }
 
     .video-card:hover {
-      background: #3a3870;
+      background: #303c48;
     }
 
     .video-card .vc-thumb {
@@ -70,19 +70,19 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      color: #e0dcff;
+      color: #eef4f7;
     }
 
     .video-card .vc-meta {
       font-size: 11px;
-      color: #888;
+      color: #b8c5cf;
       margin-top: 1px;
     }
 
     .video-card .vc-open-btn {
       flex-shrink: 0;
       padding: 3px 8px;
-      background: #5b4ae8;
+      background: #086d74;
       color: #fff;
       border: none;
       border-radius: 5px;
@@ -92,11 +92,11 @@
     }
 
     .video-card .vc-open-btn:hover {
-      background: #7263f0;
+      background: #08787f;
     }
 
     #no-videos {
-      color: #666;
+      color: #b8c5cf;
       text-align: center;
       padding: 20px 0;
       font-size: 12px;
@@ -104,10 +104,10 @@
 
     footer {
       padding: 8px 12px;
-      background: #12122a;
+      background: #090c10;
       border-top: 1px solid rgba(255,255,255,0.07);
       font-size: 11px;
-      color: #555;
+      color: #b8c5cf;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
@@ -115,7 +115,7 @@
     }
 
     footer a {
-      color: #7263f0;
+      color: #80e6dd;
       text-decoration: none;
     }
 
@@ -124,7 +124,7 @@
     .spinner {
       text-align: center;
       padding: 16px;
-      color: #555;
+      color: #b8c5cf;
       font-size: 12px;
     }
 
@@ -145,7 +145,7 @@
       width: 34px;
       height: 18px;
       border-radius: 9px;
-      background: #3a3a5c;
+      background: #53606c;
       transition: background 0.15s;
       flex-shrink: 0;
     }
@@ -158,14 +158,14 @@
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      background: #ddd8ff;
+      background: #eef4f7;
       transition: transform 0.15s;
     }
 
-    .vc-switch input:checked + .track { background: #5b4ae8; }
+    .vc-switch input:checked + .track { background: #086d74; }
     .vc-switch input:checked + .track::after { transform: translateX(16px); }
 
-    .vc-switch .label { font-size: 11px; color: #888; min-width: 24px; }
+    .vc-switch .label { font-size: 11px; color: #b8c5cf; min-width: 24px; }
 
     /* Dim the list while the extension is off */
     body.vc-off #video-list { opacity: 0.4; pointer-events: none; }
