@@ -121,12 +121,20 @@
 
     footer a:hover { text-decoration: underline; }
 
-    .spinner {
-      text-align: center;
-      padding: 16px;
-      color: #b8c5cf;
-      font-size: 12px;
+    .vc-skeleton {
+      pointer-events: none;
+      opacity: 0.7;
     }
+
+    .vc-skel-line {
+      height: 10px;
+      border-radius: 4px;
+      background: #42515f;
+      margin-top: 4px;
+    }
+
+    .vc-skel-line:first-child { margin-top: 0; width: 72%; height: 12px; }
+    .vc-skel-line.short { width: 40%; }
 
     /* Master enable/disable switch */
     .vc-switch {
@@ -183,7 +191,13 @@
   </header>
 
   <div id="video-list">
-    <div class="spinner">Scanning for videos…</div>
+    <div class="video-card vc-skeleton" role="status" aria-label="Scanning for videos">
+      <span class="vc-thumb" aria-hidden="true">▶</span>
+      <div class="vc-info">
+        <div class="vc-skel-line"></div>
+        <div class="vc-skel-line short"></div>
+      </div>
+    </div>
   </div>
 
   <footer>

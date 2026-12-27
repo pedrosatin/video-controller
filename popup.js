@@ -111,15 +111,14 @@
     const videos = [...found.values()]
 
     if (videos.length === 0) {
-      showMessage('No videos found on this page. Navigate to a page with a <video> element.')
+      showMessage('No videos found on this page.')
       return
     }
 
-    // ensure no-videos message is removed if we are about to render videos
     const noVideos = list.querySelector('#no-videos')
-    if (noVideos) {
-      list.removeChild(noVideos)
-    }
+    if (noVideos) list.removeChild(noVideos)
+    const skeleton = list.querySelector('.vc-skeleton')
+    if (skeleton) list.removeChild(skeleton)
 
     diffVideoCards(videos)
   }
@@ -225,7 +224,7 @@
 
     /* Give frames a moment to report before declaring none found */
     setTimeout(() => {
-      if (found.size === 0 && list.querySelector('.spinner')) renderVideos()
+      if (found.size === 0 && list.querySelector('.vc-skeleton')) renderVideos()
     }, FRAME_REPORT_DELAY_MS)
   }
 
