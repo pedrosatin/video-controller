@@ -33,6 +33,10 @@
     toggle.checked = enabled
     toggleLabel.textContent = enabled ? 'On' : 'Off'
     document.body.classList.toggle('vc-off', !enabled)
+    list.toggleAttribute('inert', !enabled)
+    for (const btn of list.querySelectorAll('button.video-card')) {
+      btn.disabled = !enabled
+    }
   }
 
   chrome.storage.local.get({ vcEnabled: true }, (res) => {
@@ -52,29 +56,25 @@
     list.replaceChildren(p)
   }
 
-  function bindVideoCardEvents(card, btn, v) {
+  function bindVideoCardEvents(card, v) {
     /* armazena o vídeo no WeakMap para reaproveitar o card entre re-renders */
     cardVideos.set(card, v)
     if (!cardBound.has(card)) {
       cardBound.add(card)
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation()
-        openVideo(cardVideos.get(card))
-      })
       card.addEventListener('click', () => openVideo(cardVideos.get(card)))
     }
   }
 
   const cardTemplate = new DOMParser().parseFromString(
     `
-      <div class="video-card">
-        <span class="vc-thumb"></span>
-        <div class="vc-info">
-          <div class="vc-name"></div>
-          <div class="vc-meta"></div>
-        </div>
-        <button class="vc-open-btn">Control</button>
-      </div>
+      <button type="button" class="video-card">
+        <span class="vc-thumb" aria-hidden="true"></span>
+        <span class="vc-info">
+          <span class="vc-name"></span>
+          <span class="vc-meta"></span>
+        </span>
+        <span class="vc-open-btn" aria-hidden="true">Control</span>
+      </button>
     `,
     'text/html',
   ).body.firstElementChild
@@ -91,6 +91,7 @@
     nameEl.title = name
 
     card.querySelector('.vc-meta').textContent = dur ? `Duration: ${dur}` : 'Duration unknown'
+    card.disabled = !toggle.checked
 
     // Update the video reference for events
     cardVideos.set(card, v)
@@ -100,8 +101,7 @@
     const card = cardTemplate.cloneNode(true)
     updateVideoCard(card, v, i)
 
-    const btn = card.querySelector('.vc-open-btn')
-    bindVideoCardEvents(card, btn, v)
+    bindVideoCardEvents(card, v)
 
     card.dataset.id = `${v.frameToken}:${v.id}`
     return card

@@ -1565,3 +1565,181 @@ describe('toggleLoop', () => {
     expect(video.loop).toBe(false)
   })
 })
+
+describe('keyboard accessibility', () => {
+  afterEach(() => {
+    hidePanel()
+    hideIndicatorEl()
+    jest.restoreAllMocks()
+  })
+
+  it('uses a native button with aria-label for #vc-indicator', () => {
+    const indicator = _getIndicator()
+    expect(indicator.tagName).toBe('BUTTON')
+    expect(indicator.type).toBe('button')
+    expect(indicator.getAttribute('aria-label')).toBe('Open Video Controller')
+  })
+
+  it('reveals #vc-indicator when a registered video receives focus', () => {
+    const video = document.createElement('video')
+    document.body.appendChild(video)
+    scanVideos()
+
+    const indicator = _getIndicator()
+    hideIndicatorEl()
+    expect(indicator.style.display).toBe('none')
+
+    const rectSpy = jest.spyOn(video, 'getBoundingClientRect').mockReturnValue({
+      left: 20,
+      top: 40,
+      right: 340,
+      bottom: 280,
+      width: 320,
+      height: 240,
+    })
+
+    video.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    expect(indicator.style.display).toBe('flex')
+
+    rectSpy.mockRestore()
+    video.remove()
+  })
+
+  it('moves focus into #vc-panel on open and closes on Escape from range inputs', () => {
+    const video = document.createElement('video')
+    document.body.appendChild(video)
+    const trigger = document.createElement('button')
+    document.body.appendChild(trigger)
+    trigger.focus()
+
+    attachVideo(video)
+    expect(document.activeElement.id).toBe('vc-play-pause')
+
+    const progress = document.getElementById('vc-progress')
+    progress.focus()
+    progress.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+
+    expect(document.getElementById('vc-panel').style.display).toBe('none')
+    expect(document.activeElement).toBe(trigger)
+
+    trigger.remove()
+    video.remove()
+  })
+
+  it('does not close #vc-panel on Escape when focus is in a host page editable field', () => {
+    const video = document.createElement('video')
+    const hostInput = document.createElement('input')
+    document.body.appendChild(video)
+    document.body.appendChild(hostInput)
+
+    attachVideo(video)
+    hostInput.focus()
+    hostInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+
+    expect(document.getElementById('vc-panel').style.display).toBe('block')
+
+    hostInput.remove()
+    video.remove()
+  })
+
+  it('does not reveal #vc-indicator on Tab for an offscreen video and clamps indicator inside viewport', () => {
+    const video = document.createElement('video')
+    document.body.appendChild(video)
+    scanVideos()
+
+    const indicator = _getIndicator()
+    hideIndicatorEl()
+
+    const rectSpy = jest.spyOn(video, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 2000,
+      right: 320,
+      bottom: 2240,
+      width: 320,
+      height: 240,
+    })
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+    expect(indicator.style.display).toBe('none')
+
+    rectSpy.mockReturnValue({
+      left: -40,
+      top: -80,
+      right: 280,
+      bottom: 160,
+      width: 320,
+      height: 240,
+    })
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+    expect(indicator.style.display).toBe('flex')
+    expect(indicator.style.left).toBe('8px')
+    expect(indicator.style.top).toBe('8px')
+
+    rectSpy.mockRestore()
+    video.remove()
+  })
+
+  it('keeps mute button aria-pressed and aria-label aligned with video.muted when volume is 0', () => {
+    const video = document.createElement('video')
+    video.volume = 0
+    video.muted = false
+    document.body.appendChild(video)
+
+    attachVideo(video)
+
+    const muteBtn = document.getElementById('vc-mute-btn')
+    expect(muteBtn.getAttribute('aria-pressed')).toBe('false')
+    expect(muteBtn.getAttribute('aria-label')).toBe('Mute')
+
+    video.muted = true
+    updateVolumeUI()
+    expect(muteBtn.getAttribute('aria-pressed')).toBe('true')
+    expect(muteBtn.getAttribute('aria-label')).toBe('Unmute')
+
+    video.remove()
+  })
+
+  it('ignores focusin on a player control when its video is outside the viewport', () => {
+    const player = document.createElement('div')
+    player.className = 'player'
+    const video = document.createElement('video')
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.textContent = 'Settings'
+    player.append(video, btn)
+    document.body.appendChild(player)
+
+    scanVideos()
+    const indicator = _getIndicator()
+    hideIndicatorEl()
+
+    const rectSpy = jest.spyOn(video, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 2000,
+      right: 320,
+      bottom: 2240,
+      width: 320,
+      height: 240,
+    })
+
+    btn.focus()
+    expect(indicator.style.display).toBe('none')
+
+    rectSpy.mockReturnValue({
+      left: 20,
+      top: 40,
+      right: 340,
+      bottom: 280,
+      width: 320,
+      height: 240,
+    })
+
+    btn.blur()
+    btn.focus()
+    expect(indicator.style.display).toBe('flex')
+
+    rectSpy.mockRestore()
+    player.remove()
+  })
+})
