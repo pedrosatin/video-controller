@@ -99,12 +99,22 @@ describe('reflectEnabled', () => {
     expect(document.body.classList.contains('vc-off')).toBe(false)
   })
 
-  it('should set toggle and label to Off and add vc-off class when false', () => {
+  it('should set toggle and label to Off, add vc-off class, and mark list inert when false', () => {
+    const list = document.getElementById('video-list')
+    const card = createVideoCard({ frameToken: 'f1', id: 1, title: 'Vid', paused: true }, 0)
+    list.replaceChildren(card)
+
     reflectEnabled(false)
 
     expect(toggle.checked).toBe(false)
     expect(toggleLabel.textContent).toBe('Off')
     expect(document.body.classList.contains('vc-off')).toBe(true)
+    expect(list.hasAttribute('inert')).toBe(true)
+    expect(card.disabled).toBe(true)
+
+    reflectEnabled(true)
+    expect(list.hasAttribute('inert')).toBe(false)
+    expect(card.disabled).toBe(false)
   })
 })
 
@@ -128,6 +138,8 @@ describe('createVideoCard', () => {
     window.formatDuration.mockReturnValue('2:00')
     const card = createVideoCard(video, 0)
 
+    expect(card.tagName).toBe('BUTTON')
+    expect(card.type).toBe('button')
     expect(card.className).toBe('video-card')
     expect(card.querySelector('.vc-name').textContent).toBe('My Video')
     expect(card.querySelector('.vc-name').title).toBe('My Video')
@@ -197,14 +209,14 @@ describe('createVideoCard', () => {
     jest.useRealTimers()
   })
 
-  it('should open video when the Control button is clicked', () => {
+  it('should open video when the Control label inside the card is clicked', () => {
     jest.useFakeTimers()
     const closeSpy = jest.spyOn(window, 'close').mockImplementation(() => {})
     const video = { frameToken: 'frame2', id: 'vid2', title: 'Vid', paused: false }
     const card = createVideoCard(video, 0)
 
-    const btn = card.querySelector('.vc-open-btn')
-    btn.click()
+    const label = card.querySelector('.vc-open-btn')
+    label.click()
 
     expect(global.mockPostMessage).toHaveBeenCalledWith({
       type: 'OPEN_VIDEO',
@@ -570,13 +582,11 @@ describe('diffVideoCards', () => {
 
 describe('bindVideoCardEvents', () => {
   let card
-  let btn
   let video
 
   beforeEach(() => {
-    card = document.createElement('div')
-    btn = document.createElement('button')
-    card.appendChild(btn)
+    card = document.createElement('button')
+    card.type = 'button'
     video = { frameToken: 'frame-1', id: 'vid-1' }
   })
 
@@ -584,41 +594,13 @@ describe('bindVideoCardEvents', () => {
     jest.restoreAllMocks()
   })
 
-  it('should bind click event to the button that opens the video and stops propagation', () => {
-    const stopPropagationSpy = jest.fn()
-    const clickEvent = new MouseEvent('click')
-    clickEvent.stopPropagation = stopPropagationSpy
-
-    // Mock openVideo to verify it is called, openVideo uses window.close
-    // But since it's an internal function not exported directly for overriding in the module,
-    // we should instead mock port.postMessage via _setPort
+  it('should bind click event to the card button that opens the video', () => {
     const mockPort = { postMessage: jest.fn() }
     _setPort(mockPort)
     jest.useFakeTimers()
     jest.spyOn(window, 'close').mockImplementation(() => {})
 
-    bindVideoCardEvents(card, btn, video)
-
-    btn.dispatchEvent(clickEvent)
-
-    expect(stopPropagationSpy).toHaveBeenCalled()
-    expect(mockPort.postMessage).toHaveBeenCalledWith({
-      type: 'OPEN_VIDEO',
-      frameToken: 'frame-1',
-      id: 'vid-1',
-    })
-
-    jest.useRealTimers()
-    _setPort(null)
-  })
-
-  it('should bind click event to the card that opens the video', () => {
-    const mockPort = { postMessage: jest.fn() }
-    _setPort(mockPort)
-    jest.useFakeTimers()
-    jest.spyOn(window, 'close').mockImplementation(() => {})
-
-    bindVideoCardEvents(card, btn, video)
+    bindVideoCardEvents(card, video)
 
     card.dispatchEvent(new MouseEvent('click'))
 
@@ -638,14 +620,11 @@ describe('bindVideoCardEvents', () => {
     jest.useFakeTimers()
     jest.spyOn(window, 'close').mockImplementation(() => {})
 
-    bindVideoCardEvents(card, btn, video)
-    bindVideoCardEvents(card, btn, video) // Second call
+    bindVideoCardEvents(card, video)
+    bindVideoCardEvents(card, video)
 
     card.dispatchEvent(new MouseEvent('click'))
 
-    // Should only be called once, not twice, if the events aren't duplicated.
-    // Actually, wait, if we dispatch a click, it will call all bound listeners.
-    // Since bindVideoCardEvents checks !card._vcBound, it shouldn't add a second listener.
     expect(mockPort.postMessage).toHaveBeenCalledTimes(1)
 
     jest.useRealTimers()
@@ -658,10 +637,10 @@ describe('bindVideoCardEvents', () => {
     jest.useFakeTimers()
     jest.spyOn(window, 'close').mockImplementation(() => {})
 
-    bindVideoCardEvents(card, btn, video)
+    bindVideoCardEvents(card, video)
 
     const newVideo = { frameToken: 'frame-2', id: 'vid-2' }
-    bindVideoCardEvents(card, btn, newVideo)
+    bindVideoCardEvents(card, newVideo)
 
     card.dispatchEvent(new MouseEvent('click'))
 

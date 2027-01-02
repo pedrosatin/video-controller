@@ -40,6 +40,7 @@
     }
 
     .video-card {
+      width: 100%;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -48,11 +49,24 @@
       border: 1px solid rgba(255,255,255,0.08);
       border-radius: 8px;
       cursor: pointer;
+      color: inherit;
+      font: inherit;
+      text-align: left;
       transition: background 0.12s;
     }
 
     .video-card:hover {
       background: #303c48;
+    }
+
+    .video-card:focus-visible {
+      outline: 2px solid #54d6cc;
+      outline-offset: 2px;
+      background: #303c48;
+    }
+
+    .video-card:focus:not(:focus-visible) {
+      outline: none;
     }
 
     .video-card .vc-thumb {
@@ -61,11 +75,13 @@
     }
 
     .video-card .vc-info {
+      display: block;
       flex: 1;
       overflow: hidden;
     }
 
     .video-card .vc-name {
+      display: block;
       font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
@@ -74,6 +90,7 @@
     }
 
     .video-card .vc-meta {
+      display: block;
       font-size: 11px;
       color: #b8c5cf;
       margin-top: 1px;
@@ -87,11 +104,11 @@
       border: none;
       border-radius: 5px;
       font-size: 11px;
-      cursor: pointer;
       transition: background 0.12s;
     }
 
-    .video-card .vc-open-btn:hover {
+    .video-card:hover .vc-open-btn,
+    .video-card:focus-visible .vc-open-btn {
       background: #08787f;
     }
 
@@ -120,6 +137,12 @@
     }
 
     footer a:hover { text-decoration: underline; }
+
+    footer a:focus-visible {
+      outline: 2px solid #54d6cc;
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
 
     .vc-skeleton {
       pointer-events: none;
@@ -172,6 +195,10 @@
 
     .vc-switch input:checked + .track { background: #086d74; }
     .vc-switch input:checked + .track::after { transform: translateX(16px); }
+    .vc-switch input:focus-visible + .track {
+      outline: 2px solid #54d6cc;
+      outline-offset: 2px;
+    }
 
     .vc-switch .label { font-size: 11px; color: #b8c5cf; min-width: 24px; }
 
@@ -181,11 +208,11 @@
 </head>
 <body>
   <header>
-    <span style="font-size:20px">🎬</span>
+    <span style="font-size:20px" aria-hidden="true">🎬</span>
     <h1>Video Controller</h1>
     <label class="vc-switch" title="Enable or disable the extension">
-      <input type="checkbox" id="enabled-toggle" checked>
-      <span class="track"></span>
+      <input type="checkbox" role="switch" id="enabled-toggle" aria-label="Enable Video Controller" checked>
+      <span class="track" aria-hidden="true"></span>
       <span class="label" id="enabled-label">On</span>
     </label>
   </header>

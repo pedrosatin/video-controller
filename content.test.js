@@ -1565,3 +1565,54 @@ describe('toggleLoop', () => {
     expect(video.loop).toBe(false)
   })
 })
+
+describe('keyboard accessibility', () => {
+  afterEach(() => {
+    hidePanel()
+    hideIndicatorEl()
+    jest.restoreAllMocks()
+  })
+
+  it('uses a native button with aria-label for #vc-indicator', () => {
+    const indicator = _getIndicator()
+    expect(indicator.tagName).toBe('BUTTON')
+    expect(indicator.type).toBe('button')
+    expect(indicator.getAttribute('aria-label')).toBe('Open Video Controller')
+  })
+
+  it('reveals #vc-indicator when a registered video receives focus', () => {
+    const video = document.createElement('video')
+    document.body.appendChild(video)
+    scanVideos()
+
+    const indicator = _getIndicator()
+    hideIndicatorEl()
+    expect(indicator.style.display).toBe('none')
+
+    video.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    expect(indicator.style.display).toBe('flex')
+
+    video.remove()
+  })
+
+  it('moves focus into #vc-panel on open and closes on Escape from range inputs', () => {
+    const video = document.createElement('video')
+    document.body.appendChild(video)
+    const trigger = document.createElement('button')
+    document.body.appendChild(trigger)
+    trigger.focus()
+
+    attachVideo(video)
+    expect(document.activeElement.id).toBe('vc-play-pause')
+
+    const progress = document.getElementById('vc-progress')
+    progress.focus()
+    progress.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+
+    expect(document.getElementById('vc-panel').style.display).toBe('none')
+    expect(document.activeElement).toBe(trigger)
+
+    trigger.remove()
+    video.remove()
+  })
+})

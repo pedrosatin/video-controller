@@ -51,6 +51,17 @@
   transform: scale(1.15) !important;
 }
 
+#vc-indicator:focus-visible {
+  background: rgba(8, 109, 116, 0.95) !important;
+  transform: scale(1.15) !important;
+  outline: 2px solid #54d6cc !important;
+  outline-offset: 2px !important;
+}
+
+#vc-indicator:focus:not(:focus-visible) {
+  outline: none !important;
+}
+
 /* ── Panel container ───────────────────────────────────────── */
 #vc-panel {
   position: fixed !important;
@@ -155,6 +166,14 @@
   transition:
     background 0.12s,
     color 0.12s !important;
+}
+
+.vc-btn:focus-visible {
+  outline: 2px solid #54d6cc !important;
+  outline-offset: 2px !important;
+}
+
+.vc-btn:focus:not(:focus-visible) {
   outline: none !important;
 }
 
@@ -197,6 +216,14 @@
   cursor: pointer !important;
   border-radius: 5px !important;
   transition: background 0.1s !important;
+}
+
+.vc-icon-btn:focus-visible {
+  outline: 2px solid #54d6cc !important;
+  outline-offset: 2px !important;
+}
+
+.vc-icon-btn:focus:not(:focus-visible) {
   outline: none !important;
 }
 
@@ -249,9 +276,21 @@
   height: 5px !important;
   border-radius: 3px !important;
   background: #42515f !important;
-  outline: none !important;
   cursor: pointer !important;
   accent-color: #54d6cc !important;
+}
+
+#vc-progress:focus-visible {
+  outline: 2px solid #54d6cc !important;
+  outline-offset: 4px !important;
+}
+
+#vc-progress:focus:not(:focus-visible) {
+  outline: none !important;
+}
+
+#vc-progress:focus-visible::-webkit-slider-thumb {
+  background: #54d6cc !important;
 }
 
 #vc-progress::-webkit-slider-thumb {
@@ -271,9 +310,21 @@
   height: 4px !important;
   border-radius: 3px !important;
   background: #42515f !important;
-  outline: none !important;
   cursor: pointer !important;
   accent-color: #54d6cc !important;
+}
+
+#vc-vol-slider:focus-visible {
+  outline: 2px solid #54d6cc !important;
+  outline-offset: 4px !important;
+}
+
+#vc-vol-slider:focus:not(:focus-visible) {
+  outline: none !important;
+}
+
+#vc-vol-slider:focus-visible::-webkit-slider-thumb {
+  background: #54d6cc !important;
 }
 
 #vc-vol-slider::-webkit-slider-thumb {
@@ -301,5 +352,24 @@
   border-radius: 5px !important;
   padding: 2px 4px !important;
   font-size: 12px !important;
+}
+
+#vc-selector-row select:focus-visible {
+  outline: 2px solid #54d6cc !important;
+  outline-offset: 2px !important;
+}
+
+#vc-selector-row select:focus:not(:focus-visible) {
   outline: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #vc-indicator {
+    transition: none !important;
+  }
+
+  #vc-indicator:hover,
+  #vc-indicator:focus-visible {
+    transform: none !important;
+  }
 }

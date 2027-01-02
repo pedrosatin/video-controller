@@ -56,6 +56,7 @@
   let isPinned = false
   let indicatorHideTimer = null
   let scrubbing = false
+  let previousFocus = null
   /* Master on/off switch, persisted in chrome.storage.local (key: vcEnabled).
      When false the hover indicator and panel stay hidden across every frame. */
   let vcEnabled = true
@@ -225,11 +226,12 @@
   panel.append(...doc.body.childNodes)
 
   // Populate dynamic button properties safely
-  const initBtn = (id, title, text) => {
+  const initBtn = (id, title, text, ariaLabel = title) => {
     const btn = panel.querySelector(id)
     if (btn) {
       btn.title = title
       btn.textContent = text
+      btn.setAttribute('aria-label', ariaLabel)
     }
   }
 
@@ -238,18 +240,31 @@
   initBtn('#vc-fwd-small', `Forward ${SEEK_SMALL} s`, `+${SEEK_SMALL}s`)
   initBtn('#vc-fwd-large', `Forward ${SEEK_LARGE} s`, `+${SEEK_LARGE}s`)
 
-  initBtn('#vc-spd-m-c', `−${SPEED_COARSE}×`, `−${SPEED_COARSE}`)
-  initBtn('#vc-spd-m-f', `−${SPEED_FINE}×`, `−${SPEED_FINE}`)
-  initBtn('#vc-spd-p-f', `+${SPEED_FINE}×`, `+${SPEED_FINE}`)
-  initBtn('#vc-spd-p-c', `+${SPEED_COARSE}×`, `+${SPEED_COARSE}`)
+  initBtn(
+    '#vc-spd-m-c',
+    `−${SPEED_COARSE}×`,
+    `−${SPEED_COARSE}`,
+    `Decrease speed by ${SPEED_COARSE}×`,
+  )
+  initBtn('#vc-spd-m-f', `−${SPEED_FINE}×`, `−${SPEED_FINE}`, `Decrease speed by ${SPEED_FINE}×`)
+  initBtn('#vc-spd-p-f', `+${SPEED_FINE}×`, `+${SPEED_FINE}`, `Increase speed by ${SPEED_FINE}×`)
+  initBtn(
+    '#vc-spd-p-c',
+    `+${SPEED_COARSE}×`,
+    `+${SPEED_COARSE}`,
+    `Increase speed by ${SPEED_COARSE}×`,
+  )
 
   const presetsRow = panel.querySelector('#vc-presets-row')
   for (const s of SPEED_PRESETS) {
     const btn = document.createElement('button')
+    btn.type = 'button'
     btn.className = 'vc-btn vc-preset-btn'
     btn.dataset.speed = s
     btn._parsedSpeed = s
     btn.title = `${s}×`
+    btn.setAttribute('aria-label', `Set speed to ${s}×`)
+    btn.setAttribute('aria-pressed', 'false')
     btn.textContent = `${s}×`
     presetsRow.appendChild(btn)
   }
@@ -259,10 +274,11 @@
   const docRoot = () => document.body || document.documentElement
   docRoot().appendChild(panel)
 
-  /* Hover indicator – a small button that appears over a hovered <video> */
-  const indicator = document.createElement('div')
+  const indicator = document.createElement('button')
+  indicator.type = 'button'
   indicator.id = 'vc-indicator'
   indicator.title = 'Open Video Controller'
+  indicator.setAttribute('aria-label', 'Open Video Controller')
   indicator.textContent = '🎬'
   indicator.style.display = 'none'
   docRoot().appendChild(indicator)
@@ -345,6 +361,7 @@
     const paused = _get(activeVideo, 'paused')
     playBtn.textContent = paused ? '▶' : '⏸'
     playBtn.title = paused ? 'Play (Space)' : 'Pause (Space)'
+    playBtn.setAttribute('aria-label', paused ? 'Play' : 'Pause')
   })
 
   const updateProgress = withActiveVideo(function () {
@@ -369,7 +386,9 @@
     const r = _get(activeVideo, 'playbackRate') || 1
     speedBadge.textContent = `${r.toFixed(2)}×`
     presetBtns.forEach((btn) => {
-      btn.classList.toggle('vc-preset-active', btn._parsedSpeed === r)
+      const active = btn._parsedSpeed === r
+      btn.classList.toggle('vc-preset-active', active)
+      btn.setAttribute('aria-pressed', String(active))
     })
   })
 
@@ -378,6 +397,8 @@
     const vol = _get(activeVideo, 'volume') ?? 1
     const eff = muted ? 0 : vol
     muteBtn.textContent = eff === 0 ? '🔇' : eff < 0.5 ? '🔉' : '🔊'
+    muteBtn.setAttribute('aria-label', eff === 0 ? 'Unmute' : 'Mute')
+    muteBtn.setAttribute('aria-pressed', String(eff === 0))
     volSlider.value = eff
     volDisp.textContent = `${Math.round(eff * 100)}%`
   })
@@ -386,18 +407,21 @@
     const looping = _get(activeVideo, 'loop')
     loopBtn.classList.toggle('vc-btn-active', looping)
     loopBtn.title = `Loop: ${looping ? 'ON' : 'OFF'} (L)`
+    loopBtn.setAttribute('aria-pressed', String(Boolean(looping)))
   })
 
   function updateFullscreenBtn() {
     const inFs = !!document.fullscreenElement
     fsBtn.textContent = inFs ? '⊡ Exit FS' : '⛶ Full'
     fsBtn.title = `${inFs ? 'Exit' : 'Toggle'} Fullscreen (F)`
+    fsBtn.setAttribute('aria-pressed', String(inFs))
   }
 
   function updatePipBtn() {
     const inPip = document.pictureInPictureElement === activeVideo
     pipBtn.classList.toggle('vc-btn-active', inPip)
     pipBtn.title = `${inPip ? 'Exit' : 'Enter'} Picture in Picture (P)`
+    pipBtn.setAttribute('aria-pressed', String(inPip))
   }
 
   function syncAll() {
@@ -512,6 +536,10 @@
 
   function attachVideo(video) {
     if (!vcEnabled) return
+    const wasHidden = panel.style.display === 'none'
+    if (wasHidden && document.activeElement && !panel.contains(document.activeElement)) {
+      previousFocus = document.activeElement
+    }
     detachListeners()
     stopPolling()
 
@@ -536,6 +564,9 @@
     syncAll()
     refreshVideoSelector()
     showPanel()
+    if (wasHidden) {
+      playBtn.focus({ preventScroll: true })
+    }
   }
 
   // ══════════════════════════════════════════════════════════════════════════
@@ -570,6 +601,10 @@
   }
 
   function hidePanel() {
+    const prevVideo = activeVideo
+    const restoreTarget = previousFocus
+    const hadPanelFocus = panel.contains(document.activeElement)
+    previousFocus = null
     panelRectCache = null
     panel.style.display = 'none'
     dropFromTopLayer(panel)
@@ -577,6 +612,20 @@
     detachListeners()
     activeVideo = null
     userRate = null
+
+    if (hadPanelFocus && vcEnabled) {
+      if (restoreTarget === indicator && prevVideo && prevVideo.isConnected) {
+        showIndicatorForVideo(prevVideo)
+        indicator.focus({ preventScroll: true })
+      } else if (
+        restoreTarget &&
+        restoreTarget !== document.body &&
+        restoreTarget.isConnected &&
+        typeof restoreTarget.focus === 'function'
+      ) {
+        restoreTarget.focus({ preventScroll: true })
+      }
+    }
   }
 
   /* Tear down all visible UI when the extension is switched off. */
@@ -592,6 +641,8 @@
     isPinned = !isPinned
     pinBtn.classList.toggle('vc-btn-active', isPinned)
     pinBtn.title = isPinned ? 'Unpin panel (drag enabled when unpinned)' : 'Pin panel'
+    pinBtn.setAttribute('aria-label', isPinned ? 'Unpin panel' : 'Pin panel')
+    pinBtn.setAttribute('aria-pressed', String(isPinned))
   }
 
   function handleDragStart(e) {
@@ -748,6 +799,10 @@
   function handleKeydown(e) {
     const IGNORED_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT'])
     if (panel.style.display === 'none' || !activeVideo) return
+    if (e.key === 'Escape') {
+      hidePanel()
+      return
+    }
     if (IGNORED_TAGS.has(e.target.tagName)) return
     if (e.target.isContentEditable) return
     /* keep native Space/Enter activation on focused panel buttons */
@@ -755,9 +810,7 @@
 
     const handler = KEY_HANDLERS[e.key]
     if (handler) {
-      if (e.key !== 'Escape') {
-        e.preventDefault()
-      }
+      e.preventDefault()
       handler(e)
     }
   }
@@ -826,6 +879,38 @@
     return null
   }
 
+  function showIndicatorForVideo(video) {
+    hoveredVideo = video
+    positionIndicator(video)
+    clearTimeout(indicatorHideTimer)
+    indicatorHideTimer = null
+    showIndicatorEl()
+  }
+
+  function findVideoForElement(el) {
+    if (!el || el.nodeType !== Node.ELEMENT_NODE) return null
+    if (knownVideos.has(el)) return el
+    const closestVid = el.closest && el.closest('video')
+    if (closestVid && knownVideos.has(closestVid)) return closestVid
+    const player = el.closest && el.closest('[class*="player" i]')
+    if (player) {
+      for (const v of connectedVideos()) {
+        if (player.contains(v)) return v
+      }
+    }
+    return null
+  }
+
+  function firstVisibleVideo() {
+    const source = visibilityObserver && visibleVideos.size > 0 ? visibleVideos : connectedVideos()
+    for (const v of source) {
+      if (!v.isConnected) continue
+      const r = v.getBoundingClientRect()
+      if (r.width >= 48 && r.height >= 48) return v
+    }
+    return null
+  }
+
   function updateIndicator(x, y) {
     if (!vcEnabled) return
 
@@ -834,9 +919,10 @@
 
     const overPanel = panel.style.display !== 'none' && pointInRect(x, y, panelRectCache)
     const overInd = indicator.style.display !== 'none' && pointInRect(x, y, indRectCache)
+    const indFocused = document.activeElement === indicator
     const video = overPanel ? null : videoAtPoint(x, y)
 
-    if (video || overInd) {
+    if (video || overInd || indFocused) {
       if (video) {
         hoveredVideo = video
         positionIndicator(video)
@@ -847,6 +933,7 @@
     } else if (indicator.style.display !== 'none' && !indicatorHideTimer) {
       indicatorHideTimer = setTimeout(() => {
         indicatorHideTimer = null
+        if (document.activeElement === indicator) return
         hideIndicatorEl()
         hoveredVideo = null
       }, 350)
@@ -904,11 +991,53 @@
 
   indicator.addEventListener('click', (e) => {
     e.stopPropagation()
-    if (hoveredVideo) {
-      attachVideo(hoveredVideo)
+    const targetVideo =
+      hoveredVideo && hoveredVideo.isConnected ? hoveredVideo : firstVisibleVideo()
+    if (targetVideo) {
+      attachVideo(targetVideo)
       hideIndicatorEl()
     }
   })
+
+  indicator.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      hideIndicatorEl()
+      hoveredVideo = null
+    }
+  })
+
+  document.addEventListener(
+    'focusin',
+    (e) => {
+      if (!vcEnabled || panel.style.display !== 'none') return
+      if (e.target === indicator) {
+        clearTimeout(indicatorHideTimer)
+        indicatorHideTimer = null
+        if (!hoveredVideo || !hoveredVideo.isConnected) {
+          const v = firstVisibleVideo()
+          if (v) {
+            hoveredVideo = v
+            positionIndicator(v)
+          }
+        }
+        return
+      }
+      const video = findVideoForElement(e.target)
+      if (video) showIndicatorForVideo(video)
+    },
+    true,
+  )
+
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key !== 'Tab' || !vcEnabled) return
+      if (panel.style.display !== 'none' || indicator.style.display !== 'none') return
+      const v = firstVisibleVideo()
+      if (v) showIndicatorForVideo(v)
+    },
+    true,
+  )
 
   // ══════════════════════════════════════════════════════════════════════════
   // VIDEO DETECTION (existing + dynamically inserted)
