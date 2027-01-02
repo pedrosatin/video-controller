@@ -1615,4 +1615,78 @@ describe('keyboard accessibility', () => {
     trigger.remove()
     video.remove()
   })
+
+  it('does not close #vc-panel on Escape when focus is in a host page editable field', () => {
+    const video = document.createElement('video')
+    const hostInput = document.createElement('input')
+    document.body.appendChild(video)
+    document.body.appendChild(hostInput)
+
+    attachVideo(video)
+    hostInput.focus()
+    hostInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+
+    expect(document.getElementById('vc-panel').style.display).toBe('block')
+
+    hostInput.remove()
+    video.remove()
+  })
+
+  it('does not reveal #vc-indicator on Tab for an offscreen video and clamps indicator inside viewport', () => {
+    const video = document.createElement('video')
+    document.body.appendChild(video)
+    scanVideos()
+
+    const indicator = _getIndicator()
+    hideIndicatorEl()
+
+    const rectSpy = jest.spyOn(video, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 2000,
+      right: 320,
+      bottom: 2240,
+      width: 320,
+      height: 240,
+    })
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+    expect(indicator.style.display).toBe('none')
+
+    rectSpy.mockReturnValue({
+      left: -40,
+      top: -80,
+      right: 280,
+      bottom: 160,
+      width: 320,
+      height: 240,
+    })
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }))
+    expect(indicator.style.display).toBe('flex')
+    expect(indicator.style.left).toBe('8px')
+    expect(indicator.style.top).toBe('8px')
+
+    rectSpy.mockRestore()
+    video.remove()
+  })
+
+  it('keeps mute button aria-pressed and aria-label aligned with video.muted when volume is 0', () => {
+    const video = document.createElement('video')
+    video.volume = 0
+    video.muted = false
+    document.body.appendChild(video)
+
+    attachVideo(video)
+
+    const muteBtn = document.getElementById('vc-mute-btn')
+    expect(muteBtn.getAttribute('aria-pressed')).toBe('false')
+    expect(muteBtn.getAttribute('aria-label')).toBe('Mute')
+
+    video.muted = true
+    updateVolumeUI()
+    expect(muteBtn.getAttribute('aria-pressed')).toBe('true')
+    expect(muteBtn.getAttribute('aria-label')).toBe('Unmute')
+
+    video.remove()
+  })
 })

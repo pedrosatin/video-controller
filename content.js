@@ -393,12 +393,12 @@
   })
 
   const updateVolumeUI = withActiveVideo(function () {
-    const muted = _get(activeVideo, 'muted')
+    const muted = Boolean(_get(activeVideo, 'muted'))
     const vol = _get(activeVideo, 'volume') ?? 1
     const eff = muted ? 0 : vol
     muteBtn.textContent = eff === 0 ? '🔇' : eff < 0.5 ? '🔉' : '🔊'
-    muteBtn.setAttribute('aria-label', eff === 0 ? 'Unmute' : 'Mute')
-    muteBtn.setAttribute('aria-pressed', String(eff === 0))
+    muteBtn.setAttribute('aria-label', muted ? 'Unmute' : 'Mute')
+    muteBtn.setAttribute('aria-pressed', String(muted))
     volSlider.value = eff
     volDisp.textContent = `${Math.round(eff * 100)}%`
   })
@@ -799,7 +799,7 @@
   function handleKeydown(e) {
     const IGNORED_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT'])
     if (panel.style.display === 'none' || !activeVideo) return
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && (panel.contains(e.target) || e.target === indicator)) {
       hidePanel()
       return
     }
@@ -810,7 +810,9 @@
 
     const handler = KEY_HANDLERS[e.key]
     if (handler) {
-      e.preventDefault()
+      if (e.key !== 'Escape') {
+        e.preventDefault()
+      }
       handler(e)
     }
   }
@@ -841,8 +843,13 @@
     indRectCache = null
     /* viewport coords — the indicator is position: fixed */
     const r = video.getBoundingClientRect()
-    indicator.style.setProperty('left', `${r.left + 8}px`, 'important')
-    indicator.style.setProperty('top', `${r.top + 8}px`, 'important')
+    const vw = window.innerWidth || document.documentElement.clientWidth
+    const vh = window.innerHeight || document.documentElement.clientHeight
+    const indSize = 36
+    const left = clamp(r.left + 8, 8, Math.max(8, vw - indSize - 8))
+    const top = clamp(r.top + 8, 8, Math.max(8, vh - indSize - 8))
+    indicator.style.setProperty('left', `${left}px`, 'important')
+    indicator.style.setProperty('top', `${top}px`, 'important')
   }
 
   function pointInRect(x, y, r) {
@@ -901,12 +908,18 @@
     return null
   }
 
+  function intersectsViewport(r) {
+    const vw = window.innerWidth || document.documentElement.clientWidth
+    const vh = window.innerHeight || document.documentElement.clientHeight
+    return r.right > 0 && r.bottom > 0 && r.left < vw && r.top < vh
+  }
+
   function firstVisibleVideo() {
     const source = visibilityObserver && visibleVideos.size > 0 ? visibleVideos : connectedVideos()
     for (const v of source) {
       if (!v.isConnected) continue
       const r = v.getBoundingClientRect()
-      if (r.width >= 48 && r.height >= 48) return v
+      if (r.width >= 48 && r.height >= 48 && intersectsViewport(r)) return v
     }
     return null
   }
