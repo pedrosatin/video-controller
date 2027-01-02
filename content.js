@@ -1036,7 +1036,12 @@
         return
       }
       const video = findVideoForElement(e.target)
-      if (video) showIndicatorForVideo(video)
+      if (video) {
+        const r = video.getBoundingClientRect()
+        if (r.width >= 48 && r.height >= 48 && intersectsViewport(r)) {
+          showIndicatorForVideo(video)
+        }
+      }
     },
     true,
   )

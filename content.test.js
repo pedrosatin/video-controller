@@ -1589,9 +1589,19 @@ describe('keyboard accessibility', () => {
     hideIndicatorEl()
     expect(indicator.style.display).toBe('none')
 
+    const rectSpy = jest.spyOn(video, 'getBoundingClientRect').mockReturnValue({
+      left: 20,
+      top: 40,
+      right: 340,
+      bottom: 280,
+      width: 320,
+      height: 240,
+    })
+
     video.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
     expect(indicator.style.display).toBe('flex')
 
+    rectSpy.mockRestore()
     video.remove()
   })
 
@@ -1688,5 +1698,48 @@ describe('keyboard accessibility', () => {
     expect(muteBtn.getAttribute('aria-label')).toBe('Unmute')
 
     video.remove()
+  })
+
+  it('ignores focusin on a player control when its video is outside the viewport', () => {
+    const player = document.createElement('div')
+    player.className = 'player'
+    const video = document.createElement('video')
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.textContent = 'Settings'
+    player.append(video, btn)
+    document.body.appendChild(player)
+
+    scanVideos()
+    const indicator = _getIndicator()
+    hideIndicatorEl()
+
+    const rectSpy = jest.spyOn(video, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 2000,
+      right: 320,
+      bottom: 2240,
+      width: 320,
+      height: 240,
+    })
+
+    btn.focus()
+    expect(indicator.style.display).toBe('none')
+
+    rectSpy.mockReturnValue({
+      left: 20,
+      top: 40,
+      right: 340,
+      bottom: 280,
+      width: 320,
+      height: 240,
+    })
+
+    btn.blur()
+    btn.focus()
+    expect(indicator.style.display).toBe('flex')
+
+    rectSpy.mockRestore()
+    player.remove()
   })
 })
