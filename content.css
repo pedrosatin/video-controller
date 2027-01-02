@@ -73,13 +73,17 @@
   padding: 0 !important;
   border: none !important;
   width: 310px !important;
+  max-width: calc(100vw - 16px) !important;
+  max-height: calc(100vh - 16px) !important;
   background: #101317 !important;
   color: #eef4f7 !important;
   border-radius: 12px !important;
   box-shadow:
     0 8px 40px rgba(0, 0, 0, 0.6),
     0 0 0 1px rgba(255, 255, 255, 0.07) !important;
-  overflow: hidden !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
   font-size: 13px !important;
   user-select: none !important;
 }
@@ -106,6 +110,8 @@
 }
 
 #vc-title {
+  flex: 1 !important;
+  min-width: 0 !important;
   font-size: 13px !important;
   font-weight: 600 !important;
   color: #e6edf3 !important;
@@ -137,6 +143,7 @@
 }
 
 .vc-row.vc-center {
+  flex-wrap: wrap !important;
   justify-content: center !important;
 }
 
@@ -146,6 +153,7 @@
 }
 
 .vc-label {
+  flex-shrink: 0 !important;
   font-size: 11px !important;
   color: #b8c5cf !important;
   white-space: nowrap !important;
@@ -160,6 +168,7 @@
   background: #1c222a !important;
   color: #e6edf3 !important;
   font-size: 12px !important;
+  font-variant-numeric: tabular-nums !important;
   cursor: pointer !important;
   white-space: nowrap !important;
   line-height: 1.4 !important;
@@ -250,18 +259,25 @@
 }
 
 #vc-time-display {
+  min-width: 0 !important;
   font-size: 12px !important;
   font-variant-numeric: tabular-nums !important;
   color: #c2cdd7 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 
 #vc-speed-badge {
+  flex-shrink: 0 !important;
   font-size: 12px !important;
+  font-variant-numeric: tabular-nums !important;
   font-weight: 700 !important;
   color: #80e6dd !important;
   background: rgba(8, 109, 116, 0.25) !important;
   border-radius: 4px !important;
   padding: 1px 5px !important;
+  white-space: nowrap !important;
 }
 
 /* ── Progress bar ────────────────────────────────────────────── */
@@ -307,6 +323,7 @@
   -webkit-appearance: none !important;
   appearance: none !important;
   flex: 1 !important;
+  min-width: 0 !important;
   height: 4px !important;
   border-radius: 3px !important;
   background: #42515f !important;
@@ -337,21 +354,30 @@
 }
 
 #vc-vol-display {
+  flex-shrink: 0 !important;
   font-size: 11px !important;
-  width: 32px !important;
+  font-variant-numeric: tabular-nums !important;
+  width: auto !important;
+  min-width: 36px !important;
   text-align: right !important;
   color: #aaa !important;
+  white-space: nowrap !important;
 }
 
 /* ── Video selector ──────────────────────────────────────────── */
 #vc-selector-row select {
   flex: 1 !important;
+  min-width: 0 !important;
+  width: 0 !important;
+  max-width: 100% !important;
   background: #1c222a !important;
   color: #ccc !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   border-radius: 5px !important;
   padding: 2px 4px !important;
   font-size: 12px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 
 #vc-selector-row select:focus-visible {

@@ -384,6 +384,28 @@ describe('updateVideoCard', () => {
 
     expect(_getCardVideo(card)).toBe(video)
   })
+
+  it('should ignore whitespace-only titles and normalize newlines', () => {
+    const whitespaceVideo = { title: '   ', src: 'fallback.mp4', duration: 90, paused: true }
+    window.formatDuration.mockReturnValue('1:30')
+
+    updateVideoCard(card, whitespaceVideo, 0)
+
+    expect(card.querySelector('.vc-name').textContent).toBe('fallback.mp4')
+    expect(card.querySelector('.vc-name').dir).toBe('auto')
+    expect(card.querySelector('.vc-meta').title).toBe('Duration: 1:30')
+
+    const multilineVideo = {
+      title: 'Line one\n  Line two  ',
+      src: 'x.mp4',
+      duration: 0,
+      paused: false,
+    }
+    updateVideoCard(card, multilineVideo, 0)
+
+    expect(card.querySelector('.vc-name').textContent).toBe('Line one Line two')
+    expect(card.querySelector('.vc-name').title).toBe('Line one Line two')
+  })
 })
 
 describe('renderVideos', () => {

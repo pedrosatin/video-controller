@@ -79,8 +79,14 @@
     'text/html',
   ).body.firstElementChild
 
+  function normalizeLabel(value) {
+    return String(value || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  }
+
   function updateVideoCard(card, v, i) {
-    const name = v.title || v.src || `Video ${i + 1}`
+    const name = normalizeLabel(v.title) || normalizeLabel(v.src) || `Video ${i + 1}`
     const dur = v.duration ? window.formatDuration(v.duration, '') : ''
     const state = v.paused ? '⏸' : '▶'
 
@@ -89,8 +95,12 @@
     const nameEl = card.querySelector('.vc-name')
     nameEl.textContent = name
     nameEl.title = name
+    nameEl.dir = 'auto'
 
-    card.querySelector('.vc-meta').textContent = dur ? `Duration: ${dur}` : 'Duration unknown'
+    const metaText = dur ? `Duration: ${dur}` : 'Duration unknown'
+    const metaEl = card.querySelector('.vc-meta')
+    metaEl.textContent = metaText
+    metaEl.title = metaText
     card.disabled = !toggle.checked
 
     // Update the video reference for events

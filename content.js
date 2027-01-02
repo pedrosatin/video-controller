@@ -478,15 +478,28 @@
   /* ids of the videos currently listed — skip DOM rebuilds when unchanged */
   let selectorSnapshot = ''
 
-  function createVideoOption(v, i) {
-    const rawLabel =
-      v.title ||
-      v.getAttribute('aria-label') ||
-      (v.currentSrc || '').split('/').pop().split('?')[0] ||
+  function normalizeLabel(value) {
+    return String(value || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  }
+
+  function videoOptionLabel(v, i) {
+    const srcName = (v.currentSrc || '').split('/').pop().split('?')[0]
+    return (
+      normalizeLabel(v.title) ||
+      normalizeLabel(v.getAttribute('aria-label')) ||
+      normalizeLabel(srcName) ||
       `Video ${i + 1}`
+    )
+  }
+
+  function createVideoOption(v, i) {
+    const rawLabel = videoOptionLabel(v, i)
     const opt = document.createElement('option')
     opt.value = i
     opt.textContent = rawLabel.slice(0, 40) /* textContent is XSS-safe */
+    opt.title = rawLabel
     return opt
   }
 
@@ -516,7 +529,9 @@
     }
 
     const idx = videos.indexOf(activeVideo)
-    videoSel.value = idx >= 0 ? idx : 0
+    const selectedIdx = idx >= 0 ? idx : 0
+    videoSel.value = selectedIdx
+    videoSel.title = videoOptionLabel(videos[selectedIdx], selectedIdx)
   }
 
   videoSel.addEventListener('change', () => {
@@ -992,12 +1007,31 @@
     },
   )
 
+  function clampPanelToViewport() {
+    const margin = 8
+    const vw = window.innerWidth || document.documentElement.clientWidth
+    const vh = window.innerHeight || document.documentElement.clientHeight
+    const rect = panel.getBoundingClientRect()
+    const pw = panel.offsetWidth || rect.width
+    const ph = panel.offsetHeight || rect.height
+    const curLeft = parseFloat(panel.style.left)
+    const curTop = parseFloat(panel.style.top)
+    const rawLeft = Number.isFinite(curLeft) ? curLeft : rect.left
+    const rawTop = Number.isFinite(curTop) ? curTop : rect.top
+    const maxLeft = Math.max(margin, vw - pw - margin)
+    const maxTop = Math.max(margin, vh - ph - margin)
+    placePanel(clamp(rawLeft, margin, maxLeft), clamp(rawTop, margin, maxTop))
+  }
+
   window.addEventListener(
     'resize',
     () => {
       lastRectsTime = 0
       panelRectCache = null
       indRectCache = null
+      if (panel.style.display !== 'none') {
+        clampPanelToViewport()
+      }
     },
     { passive: true },
   )
@@ -1163,8 +1197,8 @@
     return connectedVideos().map((v) => ({
       id: videoIds.get(v),
       frameToken: FRAME_TOKEN,
-      src: (v.currentSrc || '').split('/').pop().split('?')[0].slice(0, 60),
-      title: (v.title || v.getAttribute('aria-label') || '').slice(0, 60),
+      src: normalizeLabel((v.currentSrc || '').split('/').pop().split('?')[0]).slice(0, 60),
+      title: (normalizeLabel(v.title) || normalizeLabel(v.getAttribute('aria-label'))).slice(0, 60),
       duration: _get(v, 'duration') || 0,
       paused: _get(v, 'paused'),
     }))

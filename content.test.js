@@ -166,6 +166,16 @@ describe('videoSummaries', () => {
     expect(summaries[0].title).toBe('Aria Label Title')
   })
 
+  it('falls back to aria-label when title is whitespace-only and normalizes newlines', () => {
+    video.title = '   '
+    video.setAttribute('aria-label', 'Line one\n  Line two')
+
+    scanVideos()
+    const summaries = videoSummaries()
+
+    expect(summaries[0].title).toBe('Line one Line two')
+  })
+
   it('handles missing currentSrc gracefully', () => {
     Object.defineProperty(video, 'currentSrc', { value: '', configurable: true })
 
@@ -1741,5 +1751,90 @@ describe('keyboard accessibility', () => {
 
     rectSpy.mockRestore()
     player.remove()
+  })
+})
+
+describe('video selector labels', () => {
+  afterEach(() => {
+    hidePanel()
+    document.querySelectorAll('video').forEach((v) => v.remove())
+    scanVideos()
+  })
+
+  it('normalizes whitespace-only titles and sets full tooltip on selector and options', () => {
+    const v1 = document.createElement('video')
+    const longTitle = 'UltraLongUnbreakableLectureRecordingTitleWithoutAnySpaces2027EditionFinal'
+    v1.title = longTitle
+    const v2 = document.createElement('video')
+    v2.title = '   '
+    Object.defineProperty(v2, 'currentSrc', {
+      value: 'https://example.com/media/quarterly-review-v12.mp4?token=abc',
+      configurable: true,
+    })
+
+    document.body.append(v1, v2)
+    scanVideos()
+    attachVideo(v1)
+
+    const sel = document.getElementById('vc-video-sel')
+    expect(sel.options).toHaveLength(2)
+    expect(sel.options[0].textContent).toBe(longTitle.slice(0, 40))
+    expect(sel.options[0].title).toBe(longTitle)
+    expect(sel.title).toBe(longTitle)
+    expect(sel.options[1].textContent).toBe('quarterly-review-v12.mp4')
+    expect(sel.options[1].title).toBe('quarterly-review-v12.mp4')
+  })
+})
+
+describe('panel resize clamping', () => {
+  const origInnerWidth = window.innerWidth
+  const origInnerHeight = window.innerHeight
+
+  afterEach(() => {
+    hidePanel()
+    Object.defineProperty(window, 'innerWidth', { value: origInnerWidth, configurable: true })
+    Object.defineProperty(window, 'innerHeight', { value: origInnerHeight, configurable: true })
+    document.querySelectorAll('video').forEach((v) => v.remove())
+    scanVideos()
+  })
+
+  it('clamps an open panel back into the viewport when resized from 1280px to 280px', () => {
+    Object.defineProperty(window, 'innerWidth', { value: 1280, configurable: true })
+    Object.defineProperty(window, 'innerHeight', { value: 720, configurable: true })
+
+    const panel = document.getElementById('vc-panel')
+    delete panel.dataset.positioned
+    Object.defineProperty(panel, 'offsetWidth', { value: 310, configurable: true })
+    Object.defineProperty(panel, 'offsetHeight', { value: 220, configurable: true })
+
+    const video = document.createElement('video')
+    document.body.appendChild(video)
+    scanVideos()
+    attachVideo(video)
+
+    expect(panel.style.display).toBe('block')
+    expect(panel.style.left).toBe('954px')
+    expect(panel.style.top).toBe('16px')
+
+    Object.defineProperty(window, 'innerWidth', { value: 280, configurable: true })
+    Object.defineProperty(window, 'innerHeight', { value: 200, configurable: true })
+    window.dispatchEvent(new Event('resize'))
+
+    expect(panel.style.left).toBe('8px')
+    expect(panel.style.top).toBe('8px')
+
+    const effectiveHeight = Math.min(panel.offsetHeight, window.innerHeight - 16)
+    expect(parseFloat(panel.style.top) + effectiveHeight).toBeLessThanOrEqual(
+      window.innerHeight - 8,
+    )
+
+    const fs = require('fs')
+    const path = require('path')
+    const css = fs.readFileSync(path.join(__dirname, 'content.css'), 'utf8')
+    const panelRule = css.match(/#vc-panel\s*\{([^}]*)\}/)
+    expect(panelRule).not.toBeNull()
+    expect(panelRule[1]).toMatch(/max-height:\s*calc\(100vh - 16px\)\s*!important/)
+    expect(panelRule[1]).toMatch(/overflow-y:\s*auto\s*!important/)
+    expect(panelRule[1]).toMatch(/overscroll-behavior:\s*contain\s*!important/)
   })
 })
