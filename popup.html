@@ -28,6 +28,10 @@
       font-size: 14px;
       font-weight: 600;
       color: #e6edf3;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     #video-list {
@@ -77,12 +81,14 @@
     .video-card .vc-info {
       display: block;
       flex: 1;
+      min-width: 0;
       overflow: hidden;
     }
 
     .video-card .vc-name {
       display: block;
       font-weight: 500;
+      line-height: 1.35;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -92,8 +98,12 @@
     .video-card .vc-meta {
       display: block;
       font-size: 11px;
+      font-variant-numeric: tabular-nums;
       color: #b8c5cf;
       margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .video-card .vc-open-btn {
@@ -104,6 +114,7 @@
       border: none;
       border-radius: 5px;
       font-size: 11px;
+      white-space: nowrap;
       transition: background 0.12s;
     }
 
@@ -117,6 +128,7 @@
       text-align: center;
       padding: 20px 0;
       font-size: 12px;
+      overflow-wrap: anywhere;
     }
 
     footer {
@@ -126,9 +138,7 @@
       font-size: 11px;
       color: #b8c5cf;
       text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
     }
 
     footer a {
@@ -162,6 +172,7 @@
     /* Master enable/disable switch */
     .vc-switch {
       margin-left: auto;
+      flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       gap: 6px;

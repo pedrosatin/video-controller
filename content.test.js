@@ -166,6 +166,16 @@ describe('videoSummaries', () => {
     expect(summaries[0].title).toBe('Aria Label Title')
   })
 
+  it('falls back to aria-label when title is whitespace-only and normalizes newlines', () => {
+    video.title = '   '
+    video.setAttribute('aria-label', 'Line one\n  Line two')
+
+    scanVideos()
+    const summaries = videoSummaries()
+
+    expect(summaries[0].title).toBe('Line one Line two')
+  })
+
   it('handles missing currentSrc gracefully', () => {
     Object.defineProperty(video, 'currentSrc', { value: '', configurable: true })
 
@@ -1741,5 +1751,37 @@ describe('keyboard accessibility', () => {
 
     rectSpy.mockRestore()
     player.remove()
+  })
+})
+
+describe('video selector labels', () => {
+  afterEach(() => {
+    hidePanel()
+    document.querySelectorAll('video').forEach((v) => v.remove())
+    scanVideos()
+  })
+
+  it('normalizes whitespace-only titles and sets full tooltip on selector and options', () => {
+    const v1 = document.createElement('video')
+    const longTitle = 'UltraLongUnbreakableLectureRecordingTitleWithoutAnySpaces2027EditionFinal'
+    v1.title = longTitle
+    const v2 = document.createElement('video')
+    v2.title = '   '
+    Object.defineProperty(v2, 'currentSrc', {
+      value: 'https://example.com/media/quarterly-review-v12.mp4?token=abc',
+      configurable: true,
+    })
+
+    document.body.append(v1, v2)
+    scanVideos()
+    attachVideo(v1)
+
+    const sel = document.getElementById('vc-video-sel')
+    expect(sel.options).toHaveLength(2)
+    expect(sel.options[0].textContent).toBe(longTitle.slice(0, 40))
+    expect(sel.options[0].title).toBe(longTitle)
+    expect(sel.title).toBe(longTitle)
+    expect(sel.options[1].textContent).toBe('quarterly-review-v12.mp4')
+    expect(sel.options[1].title).toBe('quarterly-review-v12.mp4')
   })
 })
