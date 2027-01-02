@@ -1822,5 +1822,19 @@ describe('panel resize clamping', () => {
 
     expect(panel.style.left).toBe('8px')
     expect(panel.style.top).toBe('8px')
+
+    const effectiveHeight = Math.min(panel.offsetHeight, window.innerHeight - 16)
+    expect(parseFloat(panel.style.top) + effectiveHeight).toBeLessThanOrEqual(
+      window.innerHeight - 8,
+    )
+
+    const fs = require('fs')
+    const path = require('path')
+    const css = fs.readFileSync(path.join(__dirname, 'content.css'), 'utf8')
+    const panelRule = css.match(/#vc-panel\s*\{([^}]*)\}/)
+    expect(panelRule).not.toBeNull()
+    expect(panelRule[1]).toMatch(/max-height:\s*calc\(100vh - 16px\)\s*!important/)
+    expect(panelRule[1]).toMatch(/overflow-y:\s*auto\s*!important/)
+    expect(panelRule[1]).toMatch(/overscroll-behavior:\s*contain\s*!important/)
   })
 })

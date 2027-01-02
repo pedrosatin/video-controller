@@ -74,13 +74,16 @@
   border: none !important;
   width: 310px !important;
   max-width: calc(100vw - 16px) !important;
+  max-height: calc(100vh - 16px) !important;
   background: #101317 !important;
   color: #eef4f7 !important;
   border-radius: 12px !important;
   box-shadow:
     0 8px 40px rgba(0, 0, 0, 0.6),
     0 0 0 1px rgba(255, 255, 255, 0.07) !important;
-  overflow: hidden !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
   font-size: 13px !important;
   user-select: none !important;
 }
