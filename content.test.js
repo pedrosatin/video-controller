@@ -1785,3 +1785,42 @@ describe('video selector labels', () => {
     expect(sel.options[1].title).toBe('quarterly-review-v12.mp4')
   })
 })
+
+describe('panel resize clamping', () => {
+  const origInnerWidth = window.innerWidth
+  const origInnerHeight = window.innerHeight
+
+  afterEach(() => {
+    hidePanel()
+    Object.defineProperty(window, 'innerWidth', { value: origInnerWidth, configurable: true })
+    Object.defineProperty(window, 'innerHeight', { value: origInnerHeight, configurable: true })
+    document.querySelectorAll('video').forEach((v) => v.remove())
+    scanVideos()
+  })
+
+  it('clamps an open panel back into the viewport when resized from 1280px to 280px', () => {
+    Object.defineProperty(window, 'innerWidth', { value: 1280, configurable: true })
+    Object.defineProperty(window, 'innerHeight', { value: 720, configurable: true })
+
+    const panel = document.getElementById('vc-panel')
+    delete panel.dataset.positioned
+    Object.defineProperty(panel, 'offsetWidth', { value: 310, configurable: true })
+    Object.defineProperty(panel, 'offsetHeight', { value: 220, configurable: true })
+
+    const video = document.createElement('video')
+    document.body.appendChild(video)
+    scanVideos()
+    attachVideo(video)
+
+    expect(panel.style.display).toBe('block')
+    expect(panel.style.left).toBe('954px')
+    expect(panel.style.top).toBe('16px')
+
+    Object.defineProperty(window, 'innerWidth', { value: 280, configurable: true })
+    Object.defineProperty(window, 'innerHeight', { value: 200, configurable: true })
+    window.dispatchEvent(new Event('resize'))
+
+    expect(panel.style.left).toBe('8px')
+    expect(panel.style.top).toBe('8px')
+  })
+})

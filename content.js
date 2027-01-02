@@ -1007,12 +1007,31 @@
     },
   )
 
+  function clampPanelToViewport() {
+    const margin = 8
+    const vw = window.innerWidth || document.documentElement.clientWidth
+    const vh = window.innerHeight || document.documentElement.clientHeight
+    const rect = panel.getBoundingClientRect()
+    const pw = panel.offsetWidth || rect.width
+    const ph = panel.offsetHeight || rect.height
+    const curLeft = parseFloat(panel.style.left)
+    const curTop = parseFloat(panel.style.top)
+    const rawLeft = Number.isFinite(curLeft) ? curLeft : rect.left
+    const rawTop = Number.isFinite(curTop) ? curTop : rect.top
+    const maxLeft = Math.max(margin, vw - pw - margin)
+    const maxTop = Math.max(margin, vh - ph - margin)
+    placePanel(clamp(rawLeft, margin, maxLeft), clamp(rawTop, margin, maxTop))
+  }
+
   window.addEventListener(
     'resize',
     () => {
       lastRectsTime = 0
       panelRectCache = null
       indRectCache = null
+      if (panel.style.display !== 'none') {
+        clampPanelToViewport()
+      }
     },
     { passive: true },
   )
